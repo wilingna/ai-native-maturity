@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI 原生组织成熟度自测 v3 · 五级六维 · 最短板定级</title>
+
+<!--
+  ┌───────────────────────────────────────────────────────────────┐
+  │  会灵那 · AI 原生组织成熟度诊断器 v3（开源诊断层）                 │
+  │  模型：第 0 问（工作基质，不打分）+ 五级 × 六维                    │
+  │  评分：总水位 = 六维里最低的那个（最短板定级）                      │
+  │  v3 新增：证据闸门——自评 L3 及以上必须拿得出证据，否则按 L2 计     │
+  │                                                                │
+  │  要改内容：只改 <script> 里 “只改这几块” 下面的常量即可。           │
+  └───────────────────────────────────────────────────────────────┘
+-->
+
+<style>
+  :root{
+    --paper:#F4F5F1; --ink:#1B1E1C; --ink-soft:#5C635B;
+    --line:#D7DBD1; --line-strong:#C2C8BC;
+    --celadon:#3A7D6E; --celadon-deep:#27574C; --celadon-soft:#CFE1D9;
+    --cinnabar:#BD4A2B; --cinnabar-soft:#EBCABE; --gray-bar:#A7AEA4;
+    --amber:#9A6B16; --amber-soft:#F3E6C8;
+    --serif:"Songti SC","STSong","Source Han Serif SC",Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:720px;margin:0 auto;padding:56px 24px 80px}
+  a{color:var(--celadon-deep)}
+
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--celadon-deep);display:flex;align-items:center;gap:10px;margin-bottom:22px;flex-wrap:wrap}
+  .eyebrow .ver{border:1px solid var(--celadon-soft);border-radius:3px;padding:0 6px}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,6.4vw,46px);line-height:1.2;letter-spacing:.01em;margin:0 0 18px}
+  h1 .mark{color:var(--cinnabar);border-bottom:2px solid var(--cinnabar-soft);padding-bottom:1px}
+  .lede{font-size:17px;color:var(--ink-soft);max-width:46ch;margin:0 0 8px}
+  .scale-key{font-family:var(--mono);font-size:12.5px;color:var(--ink-soft);margin-top:18px;line-height:1.9}
+  .scale-key b{color:var(--celadon-deep)}
+  .rules{margin:22px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--ink-soft);display:grid;gap:4px}
+  .rules li::before{content:"— ";color:var(--celadon)}
+  .rule{height:1px;background:var(--line-strong);margin:38px 0}
+
+  fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:26px 0 4px}
+  fieldset.q0{border:1px dashed var(--line-strong);border-radius:10px;padding:20px 20px 16px;margin-bottom:12px;background:#FAFBF8}
+  legend{padding:0;width:100%}
+  fieldset.q0 legend{float:left}
+  fieldset.q0 .levels{clear:both}
+  .dim-head{display:flex;align-items:baseline;gap:12px;margin-bottom:2px}
+  .dim-no{font-family:var(--mono);font-size:13px;color:var(--celadon);min-width:24px}
+  .dim-name{font-family:var(--serif);font-size:21px;font-weight:600}
+  .dim-tag{font-family:var(--mono);font-size:11px;color:var(--ink-soft);border:1px solid var(--line-strong);border-radius:3px;padding:0 6px}
+  .dim-current{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--ink-soft);min-height:1em;text-align:right}
+  .dim-current b{color:var(--cinnabar);font-weight:600}
+  .dim-tip{font-size:13.5px;color:var(--ink-soft);margin:0 0 4px;font-style:italic}
+
+  .levels{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+  .levels li{margin:0}
+  .lvl{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:6px;padding:11px 14px;cursor:pointer;transition:border-color .15s ease,background .15s ease;background:transparent}
+  .lvl:hover{border-color:var(--line-strong);background:#FBFCFA}
+  .lvl input{position:absolute;opacity:0;width:0;height:0}
+  .tick{flex:none;margin-top:1px;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--celadon-deep);border:1px solid var(--line-strong);border-radius:3px;padding:1px 6px;min-width:30px;text-align:center;transition:all .15s ease}
+  .lvl-text{font-size:14.5px;color:var(--ink)}
+  .lvl-text small{display:block;color:var(--ink-soft);font-size:12.5px}
+  .lvl:has(input:focus-visible){outline:2px solid var(--celadon);outline-offset:2px}
+  .lvl:has(input:checked){border-color:var(--celadon);background:#EFF5F2}
+  .lvl:has(input:checked) .tick{background:var(--celadon);color:#fff;border-color:var(--celadon)}
+
+  .proof{margin:12px 0 0;padding:12px 14px;border-radius:6px;background:var(--amber-soft);border:1px solid #E5D3A6;font-size:13.5px;display:flex;gap:10px;align-items:flex-start}
+  .proof[hidden]{display:none}
+  .proof input{margin-top:4px;accent-color:var(--celadon)}
+  .proof .k{font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:.06em;display:block}
+
+  .actions{margin:40px 0 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .btn{font-family:var(--sans);font-size:15px;font-weight:600;border:0;border-radius:6px;padding:13px 26px;cursor:pointer;transition:background .15s ease,transform .05s ease}
+  .btn-primary{background:var(--celadon);color:#fff}
+  .btn-primary:hover{background:var(--celadon-deep)}
+  .btn-primary:active{transform:translateY(1px)}
+  .btn-ghost{background:transparent;color:var(--ink-soft);padding:13px 4px;font-weight:500}
+  .btn-ghost:hover{color:var(--ink)}
+  .btn-line{background:#fff;color:var(--celadon-deep);border:1px solid var(--celadon-soft);padding:9px 16px;font-size:13.5px}
+  .btn-line:hover{border-color:var(--celadon)}
+  .hint{font-size:13px;color:var(--cinnabar);font-family:var(--mono);min-height:1em}
+
+  .result{margin-top:8px}
+  .result[hidden]{display:none}
+  .result-card{margin-top:44px;border:1px solid var(--line-strong);border-radius:10px;background:#fff;padding:30px 28px}
+  .waterline-label{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
+  .level-big{display:flex;align-items:baseline;gap:14px;margin-bottom:4px;flex-wrap:wrap}
+  .level-big .lv{font-family:var(--mono);font-weight:700;font-size:64px;line-height:1;color:var(--celadon-deep)}
+  .level-big .lv .n{color:var(--cinnabar)}
+  .level-big .cap{font-family:var(--serif);font-size:20px;font-weight:600}
+  .barrier{font-size:14px;color:var(--ink-soft);margin:2px 0 22px}
+
+  svg{display:block;width:100%;height:auto;margin:6px 0 8px;overflow:visible}
+  .bar{transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-box:fill-box;transform-origin:bottom;transform:scaleY(0)}
+  .result.show .bar{transform:scaleY(1)}
+  .wline{opacity:0;transition:opacity .5s ease .55s}
+  .result.show .wline{opacity:1}
+  .blabel{font-family:var(--sans);font-size:12.5px;fill:#5C635B}
+  .bval{font-family:var(--mono);font-size:12px;fill:#27574C;font-weight:600}
+  .bval.weak{fill:#BD4A2B}
+  .bval.claim{fill:#9A6B16;font-weight:500}
+
+  .verdict{font-size:15.5px;color:var(--ink);margin:8px 0 0}
+  .box{margin:18px 0 0;padding:16px 18px;border-radius:8px}
+  .box .k{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:5px}
+  .box .names{font-family:var(--serif);font-size:18px;font-weight:600;margin-bottom:6px}
+  .box p{font-size:14px;color:var(--ink-soft);margin:0}
+  .box p + p{margin-top:6px}
+  .weak-row{background:#FBF1ED;border:1px solid var(--cinnabar-soft)}
+  .weak-row .k{color:var(--cinnabar)}
+  .warn-row{background:#FBF6EA;border:1px solid #E5D3A6}
+  .warn-row .k{color:var(--amber)}
+  .warn-row[hidden]{display:none}
+  .sub-row{background:#F1F6F4;border:1px solid var(--celadon-soft)}
+  .sub-row .k{color:var(--celadon-deep)}
+  .metrics{margin:10px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink-soft)}
+  .metrics li{margin:2px 0}
+
+  .cta{margin-top:26px;padding-top:24px;border-top:1px solid var(--line);font-size:15px;color:var(--ink-soft)}
+  .cta b{color:var(--ink)}
+  .cta a{color:var(--celadon-deep);text-decoration:none;border-bottom:1px solid var(--celadon-soft);font-weight:600}
+  .cta a:hover{border-color:var(--celadon)}
+  .share{margin-top:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--ink-soft);font-family:var(--mono)}
+
+  .lang{font-family:var(--mono);font-size:12.5px;text-align:right;margin-bottom:18px;color:var(--ink-soft)}
+  .lang a{color:var(--ink-soft);text-decoration:none}
+  .lang a.on{color:var(--celadon-deep);font-weight:600;border-bottom:1px solid var(--celadon-soft)}
+
+  footer{margin-top:60px;font-size:12.5px;color:var(--ink-soft);font-family:var(--mono);line-height:1.9}
+  footer .sig{color:var(--celadon-deep);font-weight:600}
+
+  @media (prefers-reduced-motion:reduce){
+    .bar{transition:none;transform:scaleY(1)}
+    .wline{transition:none;opacity:1}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="lang"><a href="?lang=en" data-lang="en">English</a> · <a href="?lang=zh" data-lang="zh">中文</a></nav>
+
+  <div class="eyebrow">AI 原生组织成熟度自测 · 五级六维 <span class="ver">v3 · 2026.11</span></div>
+  <h1>你的 AI 成熟度，<br>等于你<span class="mark">最弱的那一环</span>。</h1>
+  <p class="lede">先答一道定位题，再给六个维度各选一级。系统按“最短板”给你真实水位——AI 落地是一条连环锁，一维卡住，整盘卡住，平均分只会把这个结构性短板盖住。</p>
+  <div class="scale-key">
+    五级阶梯：<b>L1 围观</b> → <b>L2 散点</b> → ⟍ 价值分水岭 ⟍ → <b>L3 流程融合</b> → <b>L4 系统化</b> → <b>L5 原生</b><br>
+    L1–L2 只是“在试”；L3 起 AI 才真在组织里干活；L4 起 agent 开始成段地运营流程，人退到审核与例外处理位。
+  </div>
+  <ul class="rules">
+    <li>只测<b>已经在发生</b>的事，不测计划和 PPT。</li>
+    <li>选 L3 及以上要过<b>证据闸门</b>：拿不出证据，按 L2 计。</li>
+    <li>最好<b>按部门/团队分别测</b>，一个全公司混合分会掩盖内部落差。</li>
+  </ul>
+
+  <div class="rule"></div>
+
+  <form id="quiz" novalidate></form>
+
+  <div class="actions">
+    <button type="button" class="btn btn-primary" id="run">测算我的真实水位</button>
+    <button type="button" class="btn btn-ghost" id="reset" hidden>重新测算</button>
+    <span class="hint" id="hint"></span>
+  </div>
+
+  <section class="result" id="result" hidden aria-live="polite">
+    <div class="result-card">
+      <div class="waterline-label">你的真实水位（取最低维 · 已过证据闸门）</div>
+      <div class="level-big">
+        <span class="lv">L<span class="n" id="r-level">·</span></span>
+        <span class="cap" id="r-cap"></span>
+      </div>
+      <div class="barrier" id="r-barrier"></div>
+
+      <svg id="chart" viewBox="0 0 600 340" role="img" aria-label="六维度水位图"></svg>
+
+      <p class="verdict" id="r-verdict"></p>
+
+      <div class="box weak-row">
+        <span class="k">最短板 · 下一步先补这里</span>
+        <div class="names" id="r-weak"></div>
+        <div id="r-moat"></div>
+      </div>
+
+      <div class="box warn-row" id="r-warn-box" hidden>
+        <span class="k">诚实校验</span>
+        <div id="r-warn"></div>
+      </div>
+
+      <div class="box sub-row">
+        <span class="k" id="k-sub">第 0 问 · 你的工作基质</span>
+        <div class="names" id="r-sub-name"></div>
+        <p id="r-sub"></p>
+      </div>
+
+      <div class="box sub-row">
+        <span class="k" id="k-metrics">下一次复测前，开始记这四个数</span>
+        <ul class="metrics">
+          <li><b>HITL 率</b>（Human-In-The-Loop，人工介入率）：agent 产出里被人复核/改动/推翻的比例（比采纳率诚实，会随时间下降）</li>
+          <li><b>返工税</b>：省下的时间里，有多少又花在核对和改 AI 的产出上</li>
+          <li><b>节省时间去向</b>：再投入到能力，还是直接变成加活</li>
+          <li><b>价值口径</b>：AI 价值是否进了 P&amp;L 或业务 KPI，而不只是“效率提升 X%”</li>
+        </ul>
+      </div>
+
+      <div class="cta" id="cta-text">
+        <b>模型负责定位“你在哪”，方法论负责开方“往哪走”。</b><br>
+        想知道怎么从 L<span id="r-from">·</span> 爬到 L<span id="r-to">·</span>？
+        <a href="https://github.com/wilingna/ai-native-maturity/blob/main/docs/methodology.md" target="_blank" rel="noopener">查看六阶段方法论 →</a>
+      </div>
+      <div class="share">
+        <button type="button" class="btn btn-line" id="copy">复制诊断结果（文本）</button>
+        <span id="copy-msg"></span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="sig">会灵那 · wilingna</span> ｜ 开源「诊断层」 · 数据只在你的浏览器里，不上传<br>
+    成熟度模型回答“我现在在哪”，六阶段方法论回答“下一步往哪走”<br>
+    <a href="https://github.com/wilingna/ai-native-maturity" target="_blank" rel="noopener">GitHub</a> ·
+    <a href="https://github.com/wilingna/ai-native-maturity/blob/main/docs/evidence-2026.md" target="_blank" rel="noopener">设计依据</a>
+  </footer>
+
+</div>
+
+<script>
+// 语言：?lang=en / ?lang=zh 优先，其次看浏览器语言
+const LANG = (() => {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'en' || q === 'zh') return q;
+  return (navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+})();
+
+/* ===== 只改这几块：中文在这里，英文在下面的 ENGLISH 块 ===== */
+
+let LEVEL_NAMES = ["围观","散点","流程融合","系统化","原生"];
+
+// 第 0 问：工作基质（定位题，不打分，不进最短板计算）
+let SUBSTRATES = [
+  { key:"im", name:"IM 群聊型", desc:"讨论、决策、交接都在群里发生；@ 某人就是有效的工作指派",
+    advice:"agent 该嵌在群聊里：可 @ 唤起，干活过程在同一个帖子里全员可见。这是大多数西方方法论的默认前提，你可以直接借用它们的打法。" },
+  { key:"meeting", name:"会议型", desc:"真正的决策在会上做；不开会就推不动；群里多是通知",
+    advice:"agent 该嵌在会议里：会前自动备料、会中投屏当众检索、会末当场生成并确认待办。别把它装进一个没人干活的群——投屏当众用，不预演、不挑好用的场景。" },
+  { key:"doc", name:"文档型", desc:"决策沉淀在文档里；文档评审是主要协作方式",
+    advice:"agent 该嵌在文档与评审流里：起草、批注、按规范检查、版本比对，让它的修改痕迹留在文档上，人人可见。" },
+  { key:"system", name:"系统流程型", desc:"工作以工单/表单/审批流为载体；离开系统就没有工作记录",
+    advice:"agent 该嵌在业务系统的流转节点上：预填、校验、自动处理，处理记录留在工单流水里人人可查。" },
+];
+
+// 六个维度。levels: L1→L5；tip: 一眼判断口诀；proof: 自评 L3+ 时必须拿得出的证据；stage: 对应六阶段
+let DIMENSIONS = [
+  { no:"01", name:"一号位与方向", short:"方向", stage:"① 定向",
+    tip:"看三件事：老板自己用不用；能不能一句话说清拿 AI 干什么；资源是聚焦 3–4 条核心流程，还是撒胡椒面。",
+    proof:"我能写出那一句话的 AI 目标（具体到业务结果），且一号位近一个月有 ≥3 次可见的亲自使用。",
+    levels:[
+      "老板知道 AI 重要，但说不出“我们要拿它干什么”",
+      "老板嘴上支持，自己几乎不打开；AI 项目散在各部门各自为战<small>（一号位不下场，这一维 L2 封顶）</small>",
+      "老板亲自在用、能一句话说清目标；聚焦 3–4 条核心流程，有专人对方向负责",
+      "AI 是一个跨年度的统一项目，资源集中在少数高价值流程；价值按 P&amp;L / 业务 KPI 口径追踪",
+      "AI 是战略的默认前提：重大决策先问“这件事人和 agent 怎么分工”"
+    ]},
+  { no:"02", name:"知识与数据", short:"知识", stage:"② 打捞",
+    tip:"看核心经验是散在老员工脑子里，还是已结构化、agent 调得到；人工修正有没有回流成组织资产。",
+    proof:"我能指出至少一个 AI 正在调用、并且有人负责维护的知识源。",
+    levels:[
+      "核心经验全散在老员工脑子里，没人打捞",
+      "有零散文档，但分散各处、AI 调不动",
+      "至少一个关键场景的知识被结构化成单一信息源，AI 调用后产出可用",
+      "知识、数据、技能对 agent 可读可调、跨场景复用；跑通的工作流、提示与教训被沉淀为组织资产",
+      "知识飞轮：每一次人工修正都回流，越用越准"
+    ]},
+  { no:"03", name:"场景与流程", short:"流程", stage:"③ 重构",
+    tip:"看 AI 是“重新设计了流程”，还是“贴在旧流程上当搜索框”。干一次叫玩具，进了 SOP 才算上一级。诚实指标是 HITL 率（Human-In-The-Loop，人工介入率），不是采纳率。",
+    proof:"我有一条流程的 before/after 数字，并且在记录它的 HITL 率（人工复核/改动/推翻的比例）。",
+    levels:[
+      "没有任何 AI 介入的业务流程",
+      "有人偶尔用 AI 干一次（玩具），或把 AI 贴在旧流程上，没改流程本身",
+      "≥1 条流程按“先定结果、再分人机”重新设计，进了 SOP、有人对结果负责",
+      "多条端到端流程由 agent 成段执行，人退到审核与例外处理位；按任务有意识地选人机协作方式",
+      "流程默认 AI-first 设计：人定方向，agent 运营"
+    ]},
+  { no:"04", name:"人才与能力", short:"人才", stage:"④ 放大",
+    tip:"看是一两个高手在撑，还是一线也会用。判据：员工在“提问”还是在“写 spec”。L4 以上再看：编制规划算没算上 agent、新人还有没有成为专家的路。",
+    proof:"我能点名 ≥3 位非技术岗的普通员工，已经把 AI 用进日常交付。",
+    levels:[
+      "几乎没人会用，只停在概念",
+      "一两个高手在撑；普通员工停在“提问”，省下的时间被返工吃掉",
+      "一线普通员工会用；关键岗位会“写 spec”——事先定义要什么、什么算做完",
+      "出现“agent 管理者”，一人编排多个 agent；编制规划按人机分工来做",
+      "招聘、培养、晋升都按 AI 原生标准，同时保住新人成长为专家的路径"
+    ]},
+  { no:"05", name:"激励与文化", short:"激励", stage:"⑤ 激励",
+    tip:"看员工觉得配合 AI 是“挖坟墓”还是“对自己有好处”。人因为看见同类在用并获益而采纳；省下的时间去了哪，比省了多少更说明问题。",
+    proof:"至少有一个正式机制（考核/晋升/奖励）承认“用 AI 重构工作”或“贡献组织资产”。",
+    levels:[
+      "员工觉得配合 AI 是“给自己挖坟墓”；或偷偷用、不敢说",
+      "口头鼓励，没机制、没好处；省下的时间直接变成加活",
+      "有试点激励，公开用 AI 会被认可；经理当众用 AI",
+      "考核给“用 AI 重构工作”和“贡献组织资产”留了权重，早期结果不稳也被奖励；省下的时间有计划地再投入到能力",
+      "共创试错文化成型；考核 AI 带来的结果，而不是 AI 使用次数"
+    ]},
+  { no:"06", name:"治理与韧性", short:"治理", stage:"⑥ 治理",
+    tip:"看敢不敢规模化。原则：先装刹车，再给自主权。再加三问：换模型能不能活？供应商退出怎么办？单点挂了能不能续跑？",
+    proof:"每个在跑的 agent 都能说出负责人，并且有可回溯的运行日志。",
+    levels:[
+      "不敢规模化：权限混乱、出错无兜底，影子 AI 没人管",
+      "能小范围试，但换个人就跑不起来；换模型≈重建",
+      "权限基本清晰，关键流程有兜底和负责人；每个 agent 过一遍“致命三要素”",
+      "每个 agent 有 owner、可观测、可审计、可回滚、有成本护栏；状态外置，单点故障可断点续跑",
+      "三项韧性测试全过（换模型 / 换供应商 / 单点故障），治理与创新同速"
+    ]},
+];
+
+let VERDICTS = [
+  "你还在围观区。AI 是个人零散动作，组织没接住。第一步不是买工具，是让一号位先说出那一句“我们要拿 AI 干什么”。",
+  "你在散点区——有人在用，但停在“玩具”阶段，或者只是把 AI 贴在旧流程上。L2 到 L3 只有一道分水岭：重新设计一条真流程，并且有人对结果负责。",
+  "你到了流程融合——AI 开始在组织里干真活了。瓶颈通常压在最低那一维（多半是激励或治理），补齐它才上得了 L4。",
+  "你已系统化——agent 在成段地跑流程、人退到审核位。再往上，要把单点能力连成自我增强的知识飞轮，并让治理跟得上自主权。",
+  "罕见。AI 已是默认基础设施，组织围绕人机分工重设。此时护城河来自积累的深度——别人砸钱两年也追不上。"
+];
+
+let NEXT_NOTE = [
+  "这是“组织愿不愿意”的问题。动作在一号位：说出一句话目标、当众亲自用、把资源收拢到 3–4 条核心流程，而不是再上一个工具。",
+  "这一维卡住，后面维度再高也是空中楼阁。先选一个高频高价值场景，把老法师的隐性经验捞成 AI 能读的单一信息源。",
+  "这一维决定 AI 是“玩具”还是“真活”。选一条端到端流程，先定义要的结果，再决定人和 agent 怎么分工，写进 SOP、定好负责人。",
+  "这是“人会不会”的问题。别再教提示词技巧，教拆解目标和定义验收标准；种子用户优先找带过团队、会验收的人。",
+  "这是平均分最爱掩盖的一维。把“用 AI 重构工作”接进考核与晋升，奖励早期尝试；但别考核 AI 使用次数，那只会催生表演。",
+  "先装刹车再给自主权：给每个 agent 定 owner、记运行日志、过一遍致命三要素，再跑三项韧性测试。"
+];
+
+
+/* ===== ENGLISH ===== */
+
+let T = {
+  q0Tag:"定位 · 不打分", q0Name:"第 0 问：工作到底发生在哪里？",
+  q0Tip:"别问“我们用什么工具”。问：上周最重要的那个决定是在哪里做出的？找三个月前某件事的来龙去脉，你会去翻什么？",
+  gate:"证据闸门 · 选了 L3 及以上要能做到", current:"当前", noProof:"证据不足 → 按 L2 计",
+  needQ0:"先答第 0 问（工作基质）", needDim:n=>`还有维度没选（第 ${n} 项）`,
+  uneven:(max,min)=>`你在某些维度已经到 L${max}，但真实水位被最短的一环拉到 L${min}。`,
+  even:min=>`六个维度齐平在 L${min}——结构很健康，下一步是整体往上抬一级。`,
+  sep:"、", stage:x=>`（${x}）`,
+  capped:(n,list)=>`有 ${n} 个维度自评 L3 及以上，但没过证据闸门，已按 L2 计：${list}。自评虚高是成熟度测评最常见的失真——先把证据补上，再回来改分。`,
+  claimed:(name,l)=>`${name}（自评 L${l}）`,
+  gap:n=>`最高维和最低维差了 ${n} 级，组织在“偏科”。强项再往上堆没有用，资源要先挪去补最短板。`,
+  copied:"已复制，可直接贴进周报或群里", copyFail:"浏览器不允许自动复制，请手动选中上方结果",
+  chartClaim:l=>`自评L${l}`, chartLevel:l=>`水位 L${l}`,
+  sTitle:"【AI 原生组织成熟度自测 v3】", sLevel:(l,n)=>`真实水位：L${l} ${n}（取最低维，已过证据闸门）`,
+  sSub:n=>`工作基质：${n}`, sDim:(no,n,l)=>`${no} ${n}：L${l}`, sCap:l=>`（自评 L${l}，证据不足）`,
+  sWeak:(w,st)=>`最短板：${w} → 先做 ${st}`, sUrl:"自测地址："
+};
+let STATIC = {};
+
+if (LANG === 'en') {
+  document.documentElement.lang = 'en';
+  document.title = 'AI-Native Maturity: a self-test that scores your weakest link';
+
+  LEVEL_NAMES = ["Watching","Scattered","In the workflow","Systematic","Native"];
+
+  SUBSTRATES = [
+    { key:"im", name:"Chat", desc:"Discussion, decisions and handoffs all happen in group chat. Mentioning someone is a real way to assign work.",
+      advice:"Put agents in the chat. Let people call them by name and watch them work in the same thread. Most AI playbooks already assume this, so you can borrow them directly." },
+    { key:"meeting", name:"Meetings", desc:"Real decisions are made in the room. Nothing moves without a meeting, and chat is mostly announcements.",
+      advice:"Put agents in the meeting: prepare the material before, look things up on the shared screen during, confirm action items at the end. Don't leave one in a chat nobody works in. Use it live, unrehearsed, on whatever comes up." },
+    { key:"doc", name:"Documents", desc:"Decisions settle in documents, and review is how people work together.",
+      advice:"Put agents in the document and its review: drafting, commenting, checking against standards, comparing versions. Leave their edits visible to everyone." },
+    { key:"system", name:"Systems", desc:"Work moves through tickets, forms and approvals. Outside the system, there's no record of it.",
+      advice:"Put agents at the steps in your business systems: filling in, checking, processing. Keep what they did in the ticket history, where anyone can look." },
+  ];
+
+  DIMENSIONS = [
+    { no:"01", name:"Leadership and direction", short:"Direction", stage:"① Aim",
+      tip:"Look for three things. Does the person at the top use AI? Can they say in one sentence what it's for? Is the money on three or four core workflows, or spread thin?",
+      proof:"I can write down that one sentence, tied to a business result, and the person at the top has visibly used AI at least three times in the past month.",
+      levels:[
+        "Leadership knows AI matters but can't say what it's for here",
+        "Leadership supports it but rarely opens it. Projects are scattered across departments<small>If the top doesn't use it, this dimension stops at L2</small>",
+        "Leadership uses it and can state the goal in one sentence. Focus is on three or four core workflows, and someone owns the direction",
+        "AI is one multi-year program, concentrated on a few high-value workflows and tracked in the P&amp;L or business KPIs",
+        "AI is a default assumption. Major decisions start with how people and agents will split the work"
+      ]},
+    { no:"02", name:"Knowledge and data", short:"Knowledge", stage:"② Recover",
+      tip:"Is the real know-how in a few people's heads, or structured so an agent can reach it? When someone corrects the AI, does the correction go anywhere?",
+      proof:"I can point to at least one knowledge source that AI is using now and that a named person maintains.",
+      levels:[
+        "The know-how lives in experienced people's heads, and nobody has captured it",
+        "Some documents exist, but they're scattered and AI can't use them",
+        "For at least one key scenario, knowledge sits in a single source and AI produces usable work from it",
+        "Agents can read and use knowledge, data and skills across scenarios. Working methods and lessons are kept as shared assets",
+        "Every human correction flows back in, so it gets better with use"
+      ]},
+    { no:"03", name:"Workflow", short:"Workflow", stage:"③ Redesign",
+      tip:"Was the workflow redesigned around AI, or was AI taped onto the old one? Doing it once is a toy. The honest number is the HITL rate (human in the loop), not the adoption rate.",
+      proof:"I have before-and-after numbers for one workflow, and we record its HITL rate: how much of the output people check, change or reject.",
+      levels:[
+        "No business workflow involves AI",
+        "Someone uses AI now and then, or it's been added to the old process without changing it",
+        "At least one workflow was redesigned: result first, then who does what. It's standard procedure, and someone owns the outcome",
+        "Agents run whole stretches of several workflows. People review and handle exceptions, and choose how to work with AI task by task",
+        "Workflows are designed for AI from the start. People set direction, agents operate"
+      ]},
+    { no:"04", name:"Talent", short:"Talent", stage:"④ Spread",
+      tip:"Is it one or two stars, or ordinary staff as well? Are people asking questions, or writing specs? Above L4: does workforce planning count agents, and can newcomers still become experts?",
+      proof:"I can name at least three non-technical colleagues who use AI in their regular work.",
+      levels:[
+        "Hardly anyone can use it. It's still an idea",
+        "One or two stars carry it. Everyone else asks questions, and rework eats the time saved",
+        "Ordinary staff use it. People in key roles write specs: what they want, and what done means",
+        "Some people manage several agents. Workforce planning covers both people and agents",
+        "Hiring, training and promotion assume AI, and newcomers still have a path to becoming experts"
+      ]},
+    { no:"05", name:"Incentives and culture", short:"Incentives", stage:"⑤ Reward",
+      tip:"Do people feel they're digging their own grave, or that this is good for them? Where the saved time goes says more than how much was saved.",
+      proof:"At least one formal mechanism (reviews, promotion or rewards) recognizes redesigning work with AI or contributing shared assets.",
+      levels:[
+        "People feel they're digging their own grave, or use AI in secret",
+        "Encouraged in words only. Time saved turns straight into more work",
+        "There's a pilot incentive. Using AI openly is respected, and managers use it in front of others",
+        "Reviews give weight to redesigning work and contributing assets, even when early results are uneven. Saved time is deliberately reinvested",
+        "Experimenting together is normal. People are judged on results from AI, not on how often they use it"
+      ]},
+    { no:"06", name:"Governance and resilience", short:"Governance", stage:"⑥ Govern",
+      tip:"Would you dare to scale it? Brakes first, then autonomy. Then ask: could we survive a model change, a vendor leaving, or one step failing?",
+      proof:"Every running agent has a named owner and a log we can trace.",
+      levels:[
+        "Afraid to scale. Permissions are a mess, errors have no safety net, and shadow AI goes unnoticed",
+        "Small trials work, but stop when one person leaves. Changing the model means starting over",
+        "Permissions are mostly clear. Key workflows have a fallback and an owner, and each agent has been checked for the lethal trifecta",
+        "Every agent has an owner, monitoring, an audit trail, rollback and a cost limit. State is stored outside the agent, so work resumes after a failure",
+        "Passes all three resilience tests: new model, lost vendor, single failure. Governance keeps pace with innovation"
+      ]},
+  ];
+
+  VERDICTS = [
+    "You're watching. A few people use AI on their own, and the organization hasn't caught it. The first step isn't buying a tool. It's getting the person at the top to say, in one sentence, what AI is for here.",
+    "You're scattered. People use it, but as a toy, or taped onto an old process. One thing separates L2 from L3: redesign a real workflow, and give someone the outcome.",
+    "AI is in the workflow and doing real work. What holds you back is usually your lowest dimension, often incentives or governance. Fix that before aiming for L4.",
+    "You're systematic. Agents run whole stretches of work and people review. Next, connect the pieces so they improve each other, and make sure governance keeps up with autonomy.",
+    "Rare. AI is part of the foundation, and the organization is built around how people and agents share work. Your advantage is accumulated depth, which money alone can't buy quickly."
+  ];
+
+  NEXT_NOTE = [
+    "This is about will. It starts at the top: say the goal in one sentence, use AI where others can see, and narrow the money to three or four workflows. Don't add another tool.",
+    "While this is stuck, nothing above it stands. Pick one frequent, valuable scenario and turn what your experts know into a single source AI can read.",
+    "This decides whether AI is a toy or real work. Pick one workflow from end to end. Define the result, then split the work, write it down and name an owner.",
+    "This is about skill. Teach people to break down goals and define what done means, not prompt tricks. Start with people who have led teams and know how to check work.",
+    "This is what averages hide best. Put redesigning work with AI into reviews and promotion, and reward early attempts. Don't count usage, or you'll get theatre.",
+    "Brakes first, then autonomy. Give every agent an owner and a log, check it for the lethal trifecta, then run the three resilience tests."
+  ];
+
+  T = {
+    q0Tag:"Not scored", q0Name:"Question 0: where does work actually happen?",
+    q0Tip:"Don't ask which tools you use. Ask where last week's most important decision was made, and where you'd look to find out how something happened three months ago.",
+    gate:"Evidence · to claim L3 or above", current:"Now", noProof:"No evidence, scored as L2",
+    needQ0:"Answer Question 0 first", needDim:n=>`Dimension ${n} is still empty`,
+    uneven:(max,min)=>`You've reached L${max} in places, but your weakest link holds you at L${min}.`,
+    even:min=>`All six dimensions are level at L${min}. That's a healthy shape. Next, raise them together.`,
+    sep:", ", stage:x=>` (${x})`,
+    capped:(n,list)=>`${n} ${n===1?'dimension':'dimensions'} claimed L3 or above without evidence and ${n===1?'was':'were'} scored L2: ${list}. Overrating yourself is the most common error in tests like this. Get the evidence, then come back and change the score.`,
+    claimed:(name,l)=>`${name} (claimed L${l})`,
+    gap:n=>`Your highest and lowest dimensions are ${n} levels apart. Building up your strengths won't help now. Move resources to the weakest link.`,
+    copied:"Copied. Paste it wherever you need it", copyFail:"Your browser blocked copying. Please select the result by hand",
+    chartClaim:l=>`claimed L${l}`, chartLevel:l=>`You: L${l}`,
+    sTitle:"AI-Native Maturity self-test v3", sLevel:(l,n)=>`Real level: L${l} ${n} (lowest dimension, evidence checked)`,
+    sSub:n=>`Work happens in: ${n}`, sDim:(no,n,l)=>`${no} ${n}: L${l}`, sCap:l=>` (claimed L${l}, no evidence)`,
+    sWeak:(w,st)=>`Weakest link: ${w} → start with ${st}`, sUrl:"Take the test: "
+  };
+
+  const DOCS = 'https://github.com/wilingna/ai-native-maturity/blob/main/docs/en/';
+  STATIC = {
+    '.eyebrow':'AI-Native Maturity · five levels, six dimensions <span class="ver">v3 · 2026.11</span>',
+    'h1':'Your AI maturity equals<br>your <span class="mark">weakest link</span>.',
+    '.lede':'Answer one question about where work happens, then pick a level for six dimensions. Your score is the lowest one. AI adoption is a chain: when one link is stuck, everything is, and an average only hides it.',
+    '.scale-key':'<b>L1 Watching</b> → <b>L2 Scattered</b> → ⟍ where value starts ⟍ → <b>L3 In the workflow</b> → <b>L4 Systematic</b> → <b>L5 Native</b><br>L1 and L2 are trying it out. From L3, AI does real work. From L4, agents run whole stretches and people review.',
+    '.rules':'<li>Score what is <b>already happening</b>, not plans or slides.</li><li>L3 and above needs <b>evidence</b>. Without it, you get L2.</li><li>Best done <b>team by team</b>. One company-wide score hides the gaps.</li>',
+    '#run':'Show my real level', '#reset':'Start again',
+    '.waterline-label':'Your real level (lowest dimension, evidence checked)',
+    '.weak-row .k':'Weakest link · fix this first', '.warn-row .k':'Reality check',
+    '#k-sub':'Question 0 · where your work happens', '#k-metrics':'Before the next test, start tracking four numbers',
+    '.metrics':'<li><b>HITL rate</b> (human in the loop): how much agent output people check, change or reject. More honest than adoption, and it should fall over time</li><li><b>Rework tax</b>: how much of the time saved goes back into checking and fixing AI output</li><li><b>Where saved time goes</b>: into skills, or straight into more work</li><li><b>How value is counted</b>: in the P&amp;L or a business KPI, not just "X% more efficient"</li>',
+    '#cta-text':'<b>The test tells you where you are. The playbook tells you where to go.</b><br>How do you get from L<span id="r-from">·</span> to L<span id="r-to">·</span>? <a href="'+DOCS+'methodology.md" target="_blank" rel="noopener">Read the six-stage playbook →</a>',
+    '#copy':'Copy the result as text',
+    'footer':'<span class="sig">Wiling</span> ｜ Open source. Your answers stay in your browser.<br><a href="https://github.com/wilingna/ai-native-maturity" target="_blank" rel="noopener">GitHub</a> · <a href="'+DOCS+'evidence-2026.md" target="_blank" rel="noopener">Sources</a>'
+  };
+}
+for (const [sel, html] of Object.entries(STATIC)) document.querySelector(sel).innerHTML = html;
+if (LANG === 'en') document.getElementById('chart').setAttribute('aria-label', 'Your level in six dimensions');
+document.querySelectorAll('.lang a').forEach(a => a.classList.toggle('on', a.dataset.lang === LANG));
+
+/* ===== 以下逻辑一般不用动 ===== */
+
+const COLORS = { teal:'#3A7D6E', dark:'#27574C', weak:'#BD4A2B', gray:'#A7AEA4', line:'#C2C8BC', amber:'#9A6B16' };
+const form = document.getElementById('quiz');
+const answers = new Array(DIMENSIONS.length).fill(null);
+const proofs = new Array(DIMENSIONS.length).fill(false);
+let substrate = null;
+
+// 第 0 问
+(() => {
+  const fs = document.createElement('fieldset');
+  fs.className = 'q0';
+  fs.innerHTML = `
+    <legend>
+      <div class="dim-head">
+        <span class="dim-no">00</span>
+        <span class="dim-name">${T.q0Name}</span>
+        <span class="dim-tag">${T.q0Tag}</span>
+      </div>
+    </legend>
+    <p class="dim-tip" style="clear:both">${T.q0Tip}</p>
+    <ul class="levels">
+      ${SUBSTRATES.map((s,j)=>`
+      <li><label class="lvl">
+        <input type="radio" name="q0" value="${j}">
+        <span class="tick">${String.fromCharCode(65+j)}</span>
+        <span class="lvl-text">${s.name}<small>${s.desc}</small></span>
+      </label></li>`).join('')}
+    </ul>`;
+  form.appendChild(fs);
+  fs.addEventListener('change', e => { if (e.target.name === 'q0') substrate = parseInt(e.target.value,10); });
+})();
+
+DIMENSIONS.forEach((d, i) => {
+  const fs = document.createElement('fieldset');
+  fs.innerHTML = `
+    <legend>
+      <div class="dim-head">
+        <span class="dim-no">${d.no}</span>
+        <span class="dim-name">${d.name}</span>
+        <span class="dim-current" id="cur-${i}"></span>
+      </div>
+    </legend>
+    <p class="dim-tip">${d.tip}</p>
+    <ul class="levels">
+      ${d.levels.map((txt,j)=>`
+      <li><label class="lvl">
+        <input type="radio" name="dim${i}" value="${j+1}">
+        <span class="tick">L${j+1}</span>
+        <span class="lvl-text">${txt}</span>
+      </label></li>`).join('')}
+    </ul>
+    <label class="proof" id="proof-${i}" hidden>
+      <input type="checkbox" name="proof${i}">
+      <span><span class="k">${T.gate}</span>${d.proof}</span>
+    </label>`;
+  form.appendChild(fs);
+  fs.addEventListener('change', e => {
+    if (e.target.name === `dim${i}`){
+      answers[i] = parseInt(e.target.value,10);
+      document.getElementById('proof-'+i).hidden = answers[i] < 3;
+      updateCur(i);
+    }
+    if (e.target.name === `proof${i}`){
+      proofs[i] = e.target.checked;
+      updateCur(i);
+    }
+  });
+});
+
+function effective(i){
+  const a = answers[i];
+  if (a === null) return null;
+  return (a >= 3 && !proofs[i]) ? 2 : a;
+}
+function updateCur(i){
+  const a = answers[i], ef = effective(i);
+  let html = `${T.current}: <b>L${a} ${LEVEL_NAMES[a-1]}</b>`;
+  if (ef !== a) html += `<br>${T.noProof}`;
+  document.getElementById('cur-'+i).innerHTML = html;
+}
+
+const result = document.getElementById('result');
+const hint = document.getElementById('hint');
+const resetBtn = document.getElementById('reset');
+
+document.getElementById('run').addEventListener('click', () => {
+  if (substrate === null){
+    hint.textContent = T.needQ0;
+    form.querySelector('.q0').scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  const missing = answers.findIndex(a => a === null);
+  if (missing !== -1){
+    hint.textContent = T.needDim(DIMENSIONS[missing].no);
+    document.querySelector(`[name="dim${missing}"]`).closest('fieldset').scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  hint.textContent = '';
+  render();
+});
+
+resetBtn.addEventListener('click', () => {
+  answers.fill(null); proofs.fill(false); substrate = null; form.reset();
+  DIMENSIONS.forEach((_,i)=>{ document.getElementById('cur-'+i).innerHTML=''; document.getElementById('proof-'+i).hidden = true; });
+  result.hidden = true; result.classList.remove('show'); resetBtn.hidden = true;
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+let lastSummary = '';
+
+function render(){
+  const eff = answers.map((_,i)=>effective(i));
+  const min = Math.min(...eff), max = Math.max(...eff);
+  const weakIdx = eff.map((a,i)=>a===min?i:-1).filter(i=>i>=0);
+  const capped = answers.map((a,i)=>a!==eff[i]?i:-1).filter(i=>i>=0);
+
+  document.getElementById('r-level').textContent = min;
+  document.getElementById('r-cap').textContent = LEVEL_NAMES[min-1];
+  document.getElementById('r-barrier').textContent = max > min
+    ? T.uneven(max,min)
+    : T.even(min);
+  document.getElementById('r-verdict').textContent = VERDICTS[min-1];
+  document.getElementById('r-weak').textContent = weakIdx.map(i=>DIMENSIONS[i].name + T.stage(DIMENSIONS[i].stage)).join(T.sep);
+  document.getElementById('r-moat').innerHTML = weakIdx.map(i=>`<p>${NEXT_NOTE[i]}</p>`).join('');
+
+  const warns = [];
+  if (capped.length){
+    warns.push(`<p>${T.capped(capped.length, capped.map(i=>T.claimed(DIMENSIONS[i].short, answers[i])).join(T.sep))}</p>`);
+  }
+  if (max - min >= 2){
+    warns.push(`<p>${T.gap(max-min)}</p>`);
+  }
+  const warnBox = document.getElementById('r-warn-box');
+  warnBox.hidden = warns.length === 0;
+  document.getElementById('r-warn').innerHTML = warns.join('');
+
+  const s = SUBSTRATES[substrate];
+  document.getElementById('r-sub-name').textContent = s.name;
+  document.getElementById('r-sub').textContent = s.advice;
+
+  document.getElementById('r-from').textContent = min;
+  document.getElementById('r-to').textContent = Math.min(min+1,5);
+  drawChart(eff, answers, min, weakIdx);
+
+  lastSummary = [
+    T.sTitle,
+    T.sLevel(min, LEVEL_NAMES[min-1]),
+    T.sSub(s.name),
+    ...DIMENSIONS.map((d,i)=>T.sDim(d.no, d.name, eff[i]) + (eff[i]!==answers[i] ? T.sCap(answers[i]) : '')),
+    T.sWeak(weakIdx.map(i=>DIMENSIONS[i].name).join(T.sep), [...new Set(weakIdx.map(i=>DIMENSIONS[i].stage))].join(T.sep)),
+    T.sUrl + 'https://wilingna.github.io/ai-native-maturity/' + (LANG==='en' ? '?lang=en' : '')
+  ].join('\n');
+
+  result.hidden = false; resetBtn.hidden = false;
+  void result.offsetWidth; result.classList.add('show');
+  result.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+document.getElementById('copy').addEventListener('click', async () => {
+  const msg = document.getElementById('copy-msg');
+  try { await navigator.clipboard.writeText(lastSummary); msg.textContent = T.copied; }
+  catch(e){ msg.textContent = T.copyFail; }
+});
+
+function drawChart(vals, claims, min, weakIdx){
+  const svg = document.getElementById('chart');
+  const base=280, top=40, plotH=base-top, x0=64, x1=560, span=x1-x0, slot=span/DIMENSIONS.length, bw=44;
+  const yFor = lv => base - (lv/5)*plotH;
+  let s='';
+  s+=`<line x1="${x0-14}" y1="${base}" x2="${x1+4}" y2="${base}" stroke="${COLORS.line}" stroke-width="1"/>`;
+  vals.forEach((lv,i)=>{
+    const cx = x0 + slot*i + slot/2, bx = cx - bw/2, by = yFor(lv), h = base - by;
+    const weak = weakIdx.includes(i);
+    const fill = weak ? COLORS.weak : (lv>=3 ? COLORS.teal : COLORS.gray);
+    if (claims[i] !== lv){
+      const cy = yFor(claims[i]);
+      s+=`<rect x="${bx}" y="${cy}" width="${bw}" height="${by-cy}" rx="3" fill="none" stroke="${COLORS.amber}" stroke-width="1" stroke-dasharray="3 3"/>`;
+      s+=`<text class="bval claim" x="${cx}" y="${cy-9}" text-anchor="middle">${T.chartClaim(claims[i])}</text>`;
+    }
+    s+=`<rect class="bar" x="${bx}" y="${by}" width="${bw}" height="${h}" rx="3" fill="${fill}" style="transition-delay:${i*70}ms"/>`;
+    if (claims[i] === lv) s+=`<text class="bval ${weak?'weak':''}" x="${cx}" y="${by-9}" text-anchor="middle">L${lv}</text>`;
+    else s+=`<text class="bval ${weak?'weak':''}" x="${cx}" y="${by+16}" text-anchor="middle" fill="#fff" style="fill:#fff">L${lv}</text>`;
+    s+=`<text class="blabel" x="${cx}" y="${base+22}" text-anchor="middle">${DIMENSIONS[i].short}</text>`;
+  });
+  const yL = yFor(min);
+  s+=`<g class="wline">`;
+  s+=`<line x1="${x0-14}" y1="${yL}" x2="${x1+4}" y2="${yL}" stroke="${COLORS.weak}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  s+=`<text class="bval weak" x="${x0-18}" y="${yL+4}" text-anchor="end">${T.chartLevel(min)}</text>`;
+  s+=`</g>`;
+  svg.innerHTML = s;
+}
+</script>
+</body>
+</html>
