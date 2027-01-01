@@ -7,7 +7,7 @@
 
 <!--
   ┌───────────────────────────────────────────────────────────────┐
-  │  会灵那 · AI 原生组织成熟度诊断器 v3（开源诊断层）                 │
+  │  AI 原生组织成熟度诊断器 v3（开源诊断层）                 │
   │  模型：第 0 问（工作基质，不打分）+ 五级 × 六维                    │
   │  评分：总水位 = 六维里最低的那个（最短板定级）                      │
   │  v3 新增：证据闸门——自评 L3 及以上必须拿得出证据，否则按 L2 计     │
@@ -221,7 +221,7 @@
   </section>
 
   <footer>
-    <span class="sig">会灵那 · wilingna</span> ｜ 开源「诊断层」 · 数据只在你的浏览器里，不上传<br>
+    数据只在你的浏览器里，不上传<br>
     成熟度模型回答“我现在在哪”，六阶段方法论回答“下一步往哪走”<br>
     <a href="https://github.com/wilingna/ai-native-maturity" target="_blank" rel="noopener">GitHub</a> ·
     <a href="https://github.com/wilingna/ai-native-maturity/blob/main/docs/evidence-2026.md" target="_blank" rel="noopener">设计依据</a>
@@ -230,11 +230,9 @@
 </div>
 
 <script>
-// 语言：?lang=en / ?lang=zh 优先，其次看浏览器语言
+// 语言：默认英文，?lang=zh 看中文
 const LANG = (() => {
-  const q = new URLSearchParams(location.search).get('lang');
-  if (q === 'en' || q === 'zh') return q;
-  return (navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  return new URLSearchParams(location.search).get('lang') === 'zh' ? 'zh' : 'en';
 })();
 
 /* ===== 只改这几块：中文在这里，英文在下面的 ENGLISH 块 ===== */
@@ -485,7 +483,7 @@ if (LANG === 'en') {
     '.metrics':'<li><b>HITL rate</b> (human in the loop): how much agent output people check, change or reject. More honest than adoption, and it should fall over time</li><li><b>Rework tax</b>: how much of the time saved goes back into checking and fixing AI output</li><li><b>Where saved time goes</b>: into skills, or straight into more work</li><li><b>How value is counted</b>: in the P&amp;L or a business KPI, not just "X% more efficient"</li>',
     '#cta-text':'<b>The test tells you where you are. The playbook tells you where to go.</b><br>How do you get from L<span id="r-from">·</span> to L<span id="r-to">·</span>? <a href="'+DOCS+'methodology.md" target="_blank" rel="noopener">Read the six-stage playbook →</a>',
     '#copy':'Copy the result as text',
-    'footer':'<span class="sig">Wiling</span> ｜ Open source. Your answers stay in your browser.<br><a href="https://github.com/wilingna/ai-native-maturity" target="_blank" rel="noopener">GitHub</a> · <a href="'+DOCS+'evidence-2026.md" target="_blank" rel="noopener">Sources</a>'
+    'footer':'Open source. Your answers stay in your browser.<br><a href="https://github.com/wilingna/ai-native-maturity" target="_blank" rel="noopener">GitHub</a> · <a href="'+DOCS+'evidence-2026.md" target="_blank" rel="noopener">Sources</a>'
   };
 }
 for (const [sel, html] of Object.entries(STATIC)) document.querySelector(sel).innerHTML = html;
@@ -643,7 +641,7 @@ function render(){
     T.sSub(s.name),
     ...DIMENSIONS.map((d,i)=>T.sDim(d.no, d.name, eff[i]) + (eff[i]!==answers[i] ? T.sCap(answers[i]) : '')),
     T.sWeak(weakIdx.map(i=>DIMENSIONS[i].name).join(T.sep), [...new Set(weakIdx.map(i=>DIMENSIONS[i].stage))].join(T.sep)),
-    T.sUrl + 'https://wilingna.github.io/ai-native-maturity/' + (LANG==='en' ? '?lang=en' : '')
+    T.sUrl + 'https://wilingna.github.io/ai-native-maturity/' + (LANG==='zh' ? '?lang=zh' : '')
   ].join('\n');
 
   result.hidden = false; resetBtn.hidden = false;

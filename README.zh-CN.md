@@ -6,7 +6,7 @@
 
 给想知道自己真实水平的公司和团队。大约三分钟，最后只给一个数字：你最低的那个。
 
-👉 **[开始自测](https://wilingna.github.io/ai-native-maturity/)**
+👉 **[开始自测](https://wilingna.github.io/ai-native-maturity/?lang=zh)**
 
 ![模型图](assets/model.png)
 
@@ -48,8 +48,4 @@
 
 ## License
 
-Tool and code: MIT. Documents: CC BY 4.0
-
----
-
-作者：[会灵那](https://github.com/wilingna)
+MIT

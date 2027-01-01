@@ -6,7 +6,7 @@
 
 A self-test for companies and teams that want to know where they really stand with AI. It takes about three minutes and ends with one number: your lowest one.
 
-👉 **[Take the test](https://wilingna.github.io/ai-native-maturity/?lang=en)**
+👉 **[Take the test](https://wilingna.github.io/ai-native-maturity/)**
 
 ![The model](assets/model-en.png)
 
@@ -49,8 +49,4 @@ It's one HTML file. Your answers never leave your browser.
 
 ## License
 
-Tool and code: MIT. Documents: CC BY 4.0
-
----
-
-Built by [Wiling](https://github.com/wilingna)
+MIT
