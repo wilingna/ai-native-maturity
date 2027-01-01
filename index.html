@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>AI 原生组织成熟度自测 v3 · 五级六维 · 最短板定级</title>
+<title>AI 原生组织成熟度自测 · 五级六维 · 最短板定级</title>
 
 <!--
   ┌───────────────────────────────────────────────────────────────┐
-  │  AI 原生组织成熟度诊断器 v3（开源诊断层）                 │
+  │  AI 原生组织成熟度诊断器（开源诊断层）                    │
   │  模型：第 0 问（工作基质，不打分）+ 五级 × 六维                    │
   │  评分：总水位 = 六维里最低的那个（最短板定级）                      │
-  │  v3 新增：证据闸门——自评 L3 及以上必须拿得出证据，否则按 L2 计     │
+  │  证据闸门——自评 L3 及以上必须拿得出证据，否则按 L2 计     │
   │                                                                │
   │  要改内容：只改 <script> 里 “只改这几块” 下面的常量即可。           │
   └───────────────────────────────────────────────────────────────┘
@@ -73,6 +73,35 @@
   .proof[hidden]{display:none}
   .proof input{margin-top:4px;accent-color:var(--celadon)}
   .proof .k{font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:.06em;display:block}
+
+  .log{margin:12px 0 0;padding:18px;border-radius:8px;background:var(--amber-soft);border:1px solid #E5D3A6;font-size:14px}
+  .log[hidden]{display:none}
+  .log .k{font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:.06em}
+  .log h3{font-family:var(--serif);font-size:20px;line-height:1.35;margin:4px 0 6px}
+  .log p{margin:0 0 12px;color:var(--ink-soft)}
+  .log input[type=text],.log input[type=number]{font:inherit;color:var(--ink);background:#fff;border:1px solid #DCCB9F;border-radius:5px;padding:7px 9px}
+  .log input[type=number]{width:74px;text-align:right}
+  .log input:focus-visible,.log button:focus-visible{outline:2px solid var(--celadon);outline-offset:1px}
+  .log .task{width:100%;margin-bottom:10px}
+  .log .two{display:flex;gap:8px 22px;flex-wrap:wrap;margin-bottom:14px}
+  .log .two label{display:flex;align-items:center;gap:8px}
+  .log .row{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #E5D3A6}
+  .log .row>b{font-family:var(--mono);font-size:12px;color:var(--amber);width:16px}
+  .log .pick{display:flex}
+  .log .pick label{cursor:pointer}
+  .log .pick input{position:absolute;opacity:0;width:0;height:0}
+  .log .pick span{display:block;padding:6px 12px;background:#fff;border:1px solid #DCCB9F;margin-left:-1px;font-size:13.5px}
+  .log .pick label:first-child span{border-radius:5px 0 0 5px}.log .pick label:last-child span{border-radius:0 5px 5px 0}
+  .log .pick input:checked+span{background:var(--celadon);border-color:var(--celadon);color:#fff}
+  .log .pick input:focus-visible+span{outline:2px solid var(--celadon);outline-offset:1px}
+  .log .min{display:flex;align-items:center;gap:8px;margin-left:auto;color:var(--ink-soft);font-size:13px}
+  .log .foot{display:flex;gap:16px;border-top:1px solid #E5D3A6;padding-top:10px}
+  .log .foot button{border:0;background:none;padding:4px 0;font:inherit;font-size:13px;color:var(--celadon-deep);cursor:pointer;text-decoration:underline}
+  .log .out{margin:12px 0 0;font-size:15px;color:var(--ink);font-weight:600}
+  .log .out.bad{color:var(--cinnabar)}.log .out.ok{color:var(--celadon-deep)}
+  .log .small{font-size:12.5px;margin:8px 0 0}
+  .resume{margin:22px 0 0;font-size:14px}.resume[hidden]{display:none}
+  .resume button{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--celadon-deep);text-decoration:underline;cursor:pointer}
 
   .actions{margin:40px 0 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
   .btn{font-family:var(--sans);font-size:15px;font-weight:600;border:0;border-radius:6px;padding:13px 26px;cursor:pointer;transition:background .15s ease,transform .05s ease}
@@ -145,7 +174,7 @@
 
   <nav class="lang"><a href="?lang=en" data-lang="en">English</a> · <a href="?lang=zh" data-lang="zh">中文</a></nav>
 
-  <div class="eyebrow">AI 原生组织成熟度自测 · 五级六维 <span class="ver">v3 · 2026.11</span></div>
+  <div class="eyebrow">AI 原生组织成熟度自测 · 五级六维</div>
   <h1>你的 AI 成熟度，<br>等于你<span class="mark">最弱的那一环</span>。</h1>
   <p class="lede">先答一道定位题，再给六个维度各选一级。系统按“最短板”给你真实水位——AI 落地是一条连环锁，一维卡住，整盘卡住，平均分只会把这个结构性短板盖住。</p>
   <div class="scale-key">
@@ -158,6 +187,7 @@
     <li>最好<b>按部门/团队分别测</b>，一个全公司混合分会掩盖内部落差。</li>
   </ul>
 
+  <p class="resume" id="resume" hidden></p>
   <div class="rule"></div>
 
   <form id="quiz" novalidate></form>
@@ -190,6 +220,12 @@
       <div class="box warn-row" id="r-warn-box" hidden>
         <span class="k">诚实校验</span>
         <div id="r-warn"></div>
+      </div>
+
+      <div class="box sub-row" id="r-log-box" hidden>
+        <span class="k" id="k-log"></span>
+        <div class="names" id="r-log-name"></div>
+        <p id="r-log"></p>
       </div>
 
       <div class="box sub-row">
@@ -348,7 +384,22 @@ let T = {
   gap:n=>`最高维和最低维差了 ${n} 级，组织在“偏科”。强项再往上堆没有用，资源要先挪去补最短板。`,
   copied:"已复制，可直接贴进周报或群里", copyFail:"浏览器不允许自动复制，请手动选中上方结果",
   chartClaim:l=>`自评L${l}`, chartLevel:l=>`水位 L${l}`,
-  sTitle:"【AI 原生组织成熟度自测 v3】", sLevel:(l,n)=>`真实水位：L${l} ${n}（取最低维，已过证据闸门）`,
+  log:{
+    k:"拿证据来 · 流程要到 L3，先过这一关", h:"省下的时间，没人检查过就不算数。",
+    p:"挑一件真实的事，记下最近 5 次 AI 产出。要靠猜才能填，就说明还没有证据。",
+    task:"哪件事？例：每周销售周报", hand:"自己做一次要几分钟", draft:"用 AI 出初稿要几分钟",
+    acts:["直接用","改了","重做"], fix:"检查和返工（分钟）", add:"再加一条", clear:"清空记录",
+    save:"不够 5 次？每用一次就回来记一条，记录只存在这个浏览器里。",
+    left:n=>`还差 ${n} 条，才够算数。`, base:"先填上面两个分钟数。",
+    bad:(x)=>x.gross<=0?"用 AI 出初稿不比自己做快，这件事没省时间，按 L2 计。":`省下 ${x.gross} 分钟，检查和返工花了 ${x.fix} 分钟。没真正省下时间，按 L2 计。`,
+    ok:(x)=>`每次真正省下 ${x.net} 分钟，证据成立。`,
+    more:(x)=>`${x.n} 次里有 ${x.touched} 次要改或重做（HITL 率 ${x.hitl}%）。返工税 ${x.tax}%。`,
+    need:"记录不够 → 按 L2 计", fail:"没省下时间 → 按 L2 计",
+    rk:"你的证据", rname:t=>t||"一件真实的事", rnote:"5 次只是抽查，不是研究。过一个月再记 5 次，看返工税降没降。",
+    sum:(t,x)=>`证据：${t||"一件真实的事"}，${x.n} 次产出，HITL 率 ${x.hitl}%，返工税 ${x.tax}%，每次净省 ${x.net} 分钟`,
+    resume:n=>`你的产出记录已有 ${n} 条。`, go:"接着记"
+  },
+  sTitle:"【AI 原生组织成熟度自测】", sLevel:(l,n)=>`真实水位：L${l} ${n}（取最低维，已过证据闸门）`,
   sSub:n=>`工作基质：${n}`, sDim:(no,n,l)=>`${no} ${n}：L${l}`, sCap:l=>`（自评 L${l}，证据不足）`,
   sWeak:(w,st)=>`最短板：${w} → 先做 ${st}`, sUrl:"自测地址："
 };
@@ -464,14 +515,29 @@ if (LANG === 'en') {
     gap:n=>`Your highest and lowest dimensions are ${n} levels apart. Building up your strengths won't help now. Move resources to the weakest link.`,
     copied:"Copied. Paste it wherever you need it", copyFail:"Your browser blocked copying. Please select the result by hand",
     chartClaim:l=>`claimed L${l}`, chartLevel:l=>`You: L${l}`,
-    sTitle:"AI-Native Maturity self-test v3", sLevel:(l,n)=>`Real level: L${l} ${n} (lowest dimension, evidence checked)`,
+    log:{
+      k:"Prove it · to claim L3 in workflow", h:"Time saved doesn’t count until someone has checked the work.",
+      p:"Pick one real task and log its last five AI outputs. If you’d have to guess, you don’t have the evidence yet.",
+      task:"Which task? e.g. the weekly sales report", hand:"Minutes to do it by hand", draft:"Minutes to get the AI draft",
+      acts:["Used as is","Changed","Redone"], fix:"Minutes checking and fixing", add:"Add another", clear:"Clear the log",
+      save:"Don’t have five yet? Come back and add one each time. The log stays in this browser.",
+      left:n=>`${n} more to go before this counts.`, base:"Fill in the two times above first.",
+      bad:(x)=>x.gross<=0?"Getting the draft takes as long as doing it by hand. No time saved, so this scores L2.":`You saved ${x.gross} minutes and spent ${x.fix} checking and fixing. Nothing left over, so this scores L2.`,
+      ok:(x)=>`You really save ${x.net} ${x.net===1?'minute':'minutes'} each time. That’s evidence.`,
+      more:(x)=>`${x.touched} of ${x.n} had to be changed or redone (HITL rate ${x.hitl}%). Rework tax: ${x.tax}%.`,
+      need:"Log not finished, scored as L2", fail:"No time saved, scored as L2",
+      rk:"Your evidence", rname:t=>t||"One real task", rnote:"Five is a spot check, not a study. Log five more in a month and see if the rework tax went down.",
+      sum:(t,x)=>`Evidence: ${t||'one real task'}, ${x.n} outputs, HITL rate ${x.hitl}%, rework tax ${x.tax}%, ${x.net} min saved each time`,
+      resume:n=>`Your log has ${n} ${n===1?'entry':'entries'}.`, go:"Keep logging"
+    },
+    sTitle:"AI-Native Maturity self-test", sLevel:(l,n)=>`Real level: L${l} ${n} (lowest dimension, evidence checked)`,
     sSub:n=>`Work happens in: ${n}`, sDim:(no,n,l)=>`${no} ${n}: L${l}`, sCap:l=>` (claimed L${l}, no evidence)`,
     sWeak:(w,st)=>`Weakest link: ${w} → start with ${st}`, sUrl:"Take the test: "
   };
 
   const DOCS = 'https://github.com/wilingna/ai-native-maturity/blob/main/docs/en/';
   STATIC = {
-    '.eyebrow':'AI-Native Maturity · five levels, six dimensions <span class="ver">v3 · 2026.11</span>',
+    '.eyebrow':'AI-Native Maturity · five levels, six dimensions',
     'h1':'Your AI maturity equals<br>your <span class="mark">weakest link</span>.',
     '.lede':'Answer one question about where work happens, then pick a level for six dimensions. Your score is the lowest one. AI adoption is a chain: when one link is stuck, everything is, and an average only hides it.',
     '.scale-key':'<b>L1 Watching</b> → <b>L2 Scattered</b> → ⟍ where value starts ⟍ → <b>L3 In the workflow</b> → <b>L4 Systematic</b> → <b>L5 Native</b><br>L1 and L2 are trying it out. From L3, AI does real work. From L4, agents run whole stretches and people review.',
@@ -497,6 +563,55 @@ const form = document.getElementById('quiz');
 const answers = new Array(DIMENSIONS.length).fill(null);
 const proofs = new Array(DIMENSIONS.length).fill(false);
 let substrate = null;
+
+// 拿证据来：流程维度（第 03 维）的 L3+ 要靠真实产出记录，不靠打勾
+const LOG_DIM = 2, LOG_MIN = 5, LOG_MAX = 20, LOG_KEY = 'maturity-log';
+const blank = () => ({ task:'', hand:'', draft:'', rows:Array.from({length:LOG_MIN},()=>({act:null, fix:''})) });
+let log = blank();
+try {
+  const saved = JSON.parse(localStorage.getItem(LOG_KEY));
+  if (saved && Array.isArray(saved.rows)) {
+    const str = v => v == null ? '' : String(v).slice(0, 80);
+    log = { task:str(saved.task), hand:str(saved.hand), draft:str(saved.draft),
+      rows: saved.rows.slice(0, LOG_MAX).map(x => ({ act:[0,1,2].includes(x && x.act) ? x.act : null, fix:str(x && x.fix) })) };
+    while (log.rows.length < LOG_MIN) log.rows.push({act:null, fix:''});
+  }
+} catch (e) {}
+const saveLog = () => { try { localStorage.setItem(LOG_KEY, JSON.stringify(log)); } catch (e) {} };
+const minutes = v => String(v).trim() === '' || !(Number(v) >= 0) ? null : Number(v);
+const one = n => Math.round(n * 10) / 10;
+const logged = () => log.rows.filter(x => x.act !== null && minutes(x.fix) !== null);
+
+function readLog(){
+  const rows = logged(), n = rows.length, hand = minutes(log.hand), draft = minutes(log.draft);
+  if (!hand || draft === null) return { state:'base', n };
+  if (n < LOG_MIN) return { state:'left', n };
+  const gross = (hand - draft) * n, fix = rows.reduce((a,x)=>a+minutes(x.fix),0), touched = rows.filter(x=>x.act>0).length;
+  return { state: gross - fix > 0 ? 'ok' : 'bad', n, gross:one(gross), fix:one(fix), net:one((gross-fix)/n), touched,
+    hitl:Math.round(touched/n*100), tax:gross > 0 ? Math.round(fix/gross*100) : null };
+}
+const escHtml = v => String(v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function drawLog(){
+  const L = T.log, num = (k,v,label) => `<input type="number" min="0" step="any" inputmode="decimal" data-k="${k}" value="${escHtml(v)}" aria-label="${label}">`;
+  document.getElementById('log').innerHTML = `
+    <span class="k">${L.k}</span><h3>${L.h}</h3><p>${L.p}</p>
+    <input type="text" class="task" maxlength="80" data-k="task" value="${escHtml(log.task)}" placeholder="${L.task}" aria-label="${L.task}">
+    <div class="two"><label>${L.hand}${num('hand',log.hand,L.hand)}</label><label>${L.draft}${num('draft',log.draft,L.draft)}</label></div>
+    ${log.rows.map((x,i)=>`<div class="row"><b>${i+1}</b>
+      <div class="pick" role="radiogroup" aria-label="${i+1}">${L.acts.map((a,j)=>`<label><input type="radio" name="log${i}" data-row="${i}" value="${j}" ${x.act===j?'checked':''}><span>${a}</span></label>`).join('')}</div>
+      <label class="min">${L.fix}${num('fix'+i,x.fix,`${L.fix} ${i+1}`)}</label></div>`).join('')}
+    <div class="foot">${log.rows.length < LOG_MAX ? `<button type="button" data-do="add">${L.add}</button>` : ''}<button type="button" data-do="clear">${L.clear}</button></div>
+    <p class="out" id="log-out" aria-live="polite"></p><p class="small" id="log-more"></p>`;
+  showLog();
+}
+function showLog(){
+  const x = readLog(), L = T.log, out = document.getElementById('log-out');
+  out.textContent = x.state === 'base' ? L.base : x.state === 'left' ? L.left(LOG_MIN - x.n) : L[x.state](x);
+  out.className = 'out ' + (x.state === 'ok' || x.state === 'bad' ? x.state : '');
+  document.getElementById('log-more').textContent = x.tax != null ? L.more(x) : x.state === 'bad' ? '' : L.save;
+  proofs[LOG_DIM] = x.state === 'ok';
+  if (answers[LOG_DIM] !== null) updateCur(LOG_DIM);
+}
 
 // 第 0 问
 (() => {
@@ -542,10 +657,10 @@ DIMENSIONS.forEach((d, i) => {
         <span class="lvl-text">${txt}</span>
       </label></li>`).join('')}
     </ul>
-    <label class="proof" id="proof-${i}" hidden>
+    ${i === LOG_DIM ? `<div id="proof-${i}" class="log" hidden><div id="log"></div></div>` : `<label class="proof" id="proof-${i}" hidden>
       <input type="checkbox" name="proof${i}">
       <span><span class="k">${T.gate}</span>${d.proof}</span>
-    </label>`;
+    </label>`}`;
   form.appendChild(fs);
   fs.addEventListener('change', e => {
     if (e.target.name === `dim${i}`){
@@ -560,6 +675,35 @@ DIMENSIONS.forEach((d, i) => {
   });
 });
 
+{
+  const box = document.getElementById('log');
+  const edit = e => {
+    const { k, row } = e.target.dataset;
+    if (row !== undefined) log.rows[row].act = Number(e.target.value);
+    else if (k && k.startsWith('fix')) log.rows[Number(k.slice(3))].fix = e.target.value;
+    else if (k) log[k] = e.target.value;
+    else return;
+    saveLog(); showLog();
+  };
+  box.addEventListener('input', edit);
+  box.addEventListener('click', e => {
+    const act = e.target.dataset.do;
+    if (act === 'add') log.rows.push({act:null, fix:''});
+    else if (act === 'clear') log = blank();
+    else return;
+    saveLog(); drawLog();
+  });
+  drawLog();
+  const n = logged().length, resume = document.getElementById('resume');
+  if (n) {
+    resume.hidden = false;
+    resume.innerHTML = `${T.log.resume(n)} <button type="button">${T.log.go}</button>`;
+    resume.querySelector('button').addEventListener('click', () => {
+      const p = document.getElementById('proof-'+LOG_DIM); p.hidden = false; p.scrollIntoView({behavior:'smooth',block:'center'});
+    });
+  }
+}
+
 function effective(i){
   const a = answers[i];
   if (a === null) return null;
@@ -568,7 +712,7 @@ function effective(i){
 function updateCur(i){
   const a = answers[i], ef = effective(i);
   let html = `${T.current}: <b>L${a} ${LEVEL_NAMES[a-1]}</b>`;
-  if (ef !== a) html += `<br>${T.noProof}`;
+  if (ef !== a) html += `<br>${i === LOG_DIM ? (readLog().state === 'bad' ? T.log.fail : T.log.need) : T.noProof}`;
   document.getElementById('cur-'+i).innerHTML = html;
 }
 
@@ -593,7 +737,7 @@ document.getElementById('run').addEventListener('click', () => {
 });
 
 resetBtn.addEventListener('click', () => {
-  answers.fill(null); proofs.fill(false); substrate = null; form.reset();
+  answers.fill(null); proofs.fill(false); substrate = null; form.reset(); drawLog(); // 产出记录保留
   DIMENSIONS.forEach((_,i)=>{ document.getElementById('cur-'+i).innerHTML=''; document.getElementById('proof-'+i).hidden = true; });
   result.hidden = true; result.classList.remove('show'); resetBtn.hidden = true;
   window.scrollTo({top:0,behavior:'smooth'});
@@ -627,6 +771,14 @@ function render(){
   warnBox.hidden = warns.length === 0;
   document.getElementById('r-warn').innerHTML = warns.join('');
 
+  const ev = readLog(), hasEv = answers[LOG_DIM] >= 3 && ev.state === 'ok';
+  document.getElementById('r-log-box').hidden = !hasEv;
+  if (hasEv) {
+    document.getElementById('k-log').textContent = T.log.rk;
+    document.getElementById('r-log-name').textContent = T.log.rname(log.task.trim());
+    document.getElementById('r-log').textContent = [T.log.ok(ev), T.log.more(ev), T.log.rnote].join(LANG === 'en' ? ' ' : '');
+  }
+
   const s = SUBSTRATES[substrate];
   document.getElementById('r-sub-name').textContent = s.name;
   document.getElementById('r-sub').textContent = s.advice;
@@ -641,6 +793,7 @@ function render(){
     T.sSub(s.name),
     ...DIMENSIONS.map((d,i)=>T.sDim(d.no, d.name, eff[i]) + (eff[i]!==answers[i] ? T.sCap(answers[i]) : '')),
     T.sWeak(weakIdx.map(i=>DIMENSIONS[i].name).join(T.sep), [...new Set(weakIdx.map(i=>DIMENSIONS[i].stage))].join(T.sep)),
+    ...(hasEv ? [T.log.sum(log.task.trim(), ev)] : []),
     T.sUrl + 'https://wilingna.github.io/ai-native-maturity/' + (LANG==='zh' ? '?lang=zh' : '')
   ].join('\n');
 

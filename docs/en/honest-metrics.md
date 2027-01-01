@@ -4,7 +4,7 @@
 
 "80% of our staff have used AI" looks good on a dashboard and tells you nothing. People can be using it while the company gains nothing.
 
-These four numbers don't affect your score. Bring them out before every new test. It's easy to overrate yourself, and much harder to fake these.
+The first two now count: to claim L3 in workflow, the [test](https://wilingna.github.io/ai-native-maturity/) asks for a log of five real outputs and works them out for you. Bring out all four before every new test. It's easy to overrate yourself, and much harder to fake these.
 
 ## 1. HITL rate
 

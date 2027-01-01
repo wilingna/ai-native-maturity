@@ -15,6 +15,7 @@ A self-test for companies and teams that want to know where they really stand wi
 - **Your real level**, from L1 (watching) to L5 (native)
 - **The weakest of six dimensions**, and what to fix first
 - **A reality check.** Claim L3 or above without evidence and you're scored L2
+- **Proof, not opinion.** For workflow, log five real AI outputs and see how much time you save after checking and fixing
 - **Where an agent belongs in your company**: in chat, in meetings, in documents or in your systems
 - **A result you can copy** into your weekly report
 
@@ -30,6 +31,14 @@ Result       The lowest of the six, never the average
 
 Run it once per team. One score for a whole company hides more than it shows.
 
+## Prove it
+
+Time saved doesn't count until someone has checked the work.
+
+To claim L3 in workflow, pick one task and log its last five AI outputs: used as is, changed or redone, and the minutes spent checking and fixing. If nothing is left over, you're scored L2.
+
+Don't have five yet? Add one each time you use AI. Five is a spot check, not a study.
+
 ## Question 0
 
 Most AI playbooks assume work happens in group chat. In many companies it happens in meetings, or inside an approval system. Put a good agent in the wrong place and nobody will ever meet it. [More on this](docs/en/work-substrate.md)
@@ -43,7 +52,7 @@ Most AI playbooks assume work happens in group chat. In many companies it happen
 
 ## Your data
 
-It's one HTML file. Your answers never leave your browser.
+It's one HTML file. Your answers never leave your browser. The log is saved there too, until you clear it.
 
 ---
 
